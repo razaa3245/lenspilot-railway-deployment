@@ -71,7 +71,7 @@ php artisan migrate --force
 # ── 4. Cache config & routes for production ──────────────────────────────────
 echo "==> Caching config & routes..."
 php artisan config:cache
-php artisan route:cache
+# php artisan route:cache (disabled — duplicate routes)
 php artisan view:cache
 
 # ── 5. Storage link ──────────────────────────────────────────────────────────
