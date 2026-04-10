@@ -3,7 +3,51 @@ set -e
 
 echo "==> Starting entrypoint script..."
 
-# ── 1. Generate app key if not set ──────────────────────────────────────────
+# ── 1. Create .env from environment variables ─────────────────────────────────
+echo "==> Creating .env file..."
+cat > /var/www/html/.env << EOF
+APP_NAME=${APP_NAME:-ContactLensApp}
+APP_ENV=${APP_ENV:-production}
+APP_KEY=${APP_KEY:-}
+APP_DEBUG=${APP_DEBUG:-false}
+APP_URL=${APP_URL:-http://localhost}
+
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_LEVEL=${LOG_LEVEL:-error}
+
+DB_CONNECTION=${DB_CONNECTION:-mysql}
+DB_HOST=${DB_HOST:-127.0.0.1}
+DB_PORT=${DB_PORT:-3306}
+DB_DATABASE=${DB_DATABASE:-railway}
+DB_USERNAME=${DB_USERNAME:-root}
+DB_PASSWORD=${DB_PASSWORD:-}
+
+SESSION_DRIVER=${SESSION_DRIVER:-database}
+SESSION_LIFETIME=120
+SESSION_PATH=/
+SESSION_DOMAIN=null
+
+BROADCAST_CONNECTION=log
+FILESYSTEM_DISK=local
+QUEUE_CONNECTION=${QUEUE_CONNECTION:-database}
+
+CACHE_STORE=${CACHE_STORE:-database}
+CACHE_PREFIX=
+
+MAIL_MAILER=${MAIL_MAILER:-log}
+MAIL_HOST=${MAIL_HOST:-127.0.0.1}
+MAIL_PORT=${MAIL_PORT:-2525}
+MAIL_USERNAME=${MAIL_USERNAME:-null}
+MAIL_PASSWORD=${MAIL_PASSWORD:-null}
+MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-null}
+MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-hello@example.com}
+MAIL_FROM_NAME=${APP_NAME:-ContactLensApp}
+EOF
+
+echo "==> .env file created."
+
+# ── 2. Generate app key if not set ────────────────────────────────────────────
 if [ -z "$APP_KEY" ]; then
     echo "==> Generating APP_KEY..."
     php artisan key:generate --force
