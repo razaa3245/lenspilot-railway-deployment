@@ -70,7 +70,6 @@ php artisan migrate --force
 # ── 5. Cache config & views ───────────────────────────────────────────────────
 echo "==> Caching config & views..."
 php artisan config:cache
-# route:cache disabled — duplicate routes in api.php
 php artisan view:cache
 
 # ── 6. Storage link ───────────────────────────────────────────────────────────
@@ -82,15 +81,51 @@ echo "==> Fixing permissions..."
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# ── 8. Set nginx port (Railway uses $PORT env var) ────────────────────────────
+# ── 8. Write nginx config with correct port ───────────────────────────────────
 NGINX_PORT=${PORT:-80}
-echo "==> Nginx will listen on port ${NGINX_PORT}..."
-sed -i "s/\${NGINX_PORT:-80}/${NGINX_PORT}/" /etc/nginx/conf.d/default.conf
+echo "==> Writing nginx config for port ${NGINX_PORT}..."
+cat > /etc/nginx/conf.d/default.conf << NGINXCONF
+server {
+    listen ${NGINX_PORT};
+    server_name _;
+    root /var/www/html/public;
+    index index.php index.html;
 
-# ── 9. Start php-fpm in background ───────────────────────────────────────────
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+
+    client_max_body_size 50M;
+
+    location / {
+        try_files \$uri \$uri/ /index.php?\$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
+        fastcgi_buffer_size 16k;
+        fastcgi_buffers 4 16k;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+}
+NGINXCONF
+
+# ── 9. Test nginx config ──────────────────────────────────────────────────────
+echo "==> Testing nginx config..."
+nginx -t
+
+# ── 10. Start php-fpm in background ──────────────────────────────────────────
 echo "==> Starting php-fpm..."
 php-fpm -D
 
-# ── 10. Start Nginx in foreground ─────────────────────────────────────────────
+# ── 11. Start Nginx in foreground ────────────────────────────────────────────
 echo "==> Starting Nginx..."
 exec nginx -g "daemon off;"
