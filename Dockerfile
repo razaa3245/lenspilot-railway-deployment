@@ -1,11 +1,18 @@
 # ── Stage 1: Build front-end assets ─────────────────────────────────────────
 FROM node:18-bullseye AS node-builder
 WORKDIR /var/www/html
+
+# Copy everything needed for the build
 COPY package.json package-lock.json* ./
-RUN npm ci --silent || npm install --silent
+COPY vite.config.js ./
 COPY resources/ resources/
-COPY vite.config.js .
-RUN npm run build --silent || true
+COPY public/ public/
+
+RUN npm ci
+RUN npm run build
+
+# Verify build output exists
+RUN ls -la public/build/ && echo "==> Assets built successfully"
 
 # ── Stage 2: PHP + Nginx (single container for Railway) ──────────────────────
 FROM php:8.2-fpm-bullseye
@@ -43,7 +50,7 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
 # ── Composer ──────────────────────────────────────────────────────────────────
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# ── PHP dependencies (cached layer) ──────────────────────────────────────────
+# ── PHP dependencies ──────────────────────────────────────────────────────────
 COPY composer.json composer.lock ./
 RUN composer install \
     --no-dev \
@@ -56,15 +63,14 @@ RUN composer install \
 # ── Copy application source ───────────────────────────────────────────────────
 COPY . /var/www/html
 
-# ── Copy built front-end assets from node stage ───────────────────────────────
+# ── Copy built assets from node stage (overwrites any placeholder) ────────────
 COPY --from=node-builder /var/www/html/public/build /var/www/html/public/build
 
 # ── Nginx config ──────────────────────────────────────────────────────────────
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
-# Remove default nginx site
 RUN rm -f /etc/nginx/sites-enabled/default
 
-# ── Entrypoint script ─────────────────────────────────────────────────────────
+# ── Entrypoint ────────────────────────────────────────────────────────────────
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
@@ -77,7 +83,6 @@ RUN mkdir -p /var/www/html/storage/logs \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Railway uses dynamic PORT env var — default to 80
-EXPOSE 80
+EXPOSE 8080
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
