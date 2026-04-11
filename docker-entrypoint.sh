@@ -44,7 +44,6 @@ MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-null}
 MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-hello@example.com}
 MAIL_FROM_NAME=${APP_NAME:-ContactLensApp}
 EOF
-
 echo "==> .env file created."
 
 # ── 2. Generate app key if not set ────────────────────────────────────────────
@@ -53,40 +52,45 @@ if [ -z "$APP_KEY" ]; then
     php artisan key:generate --force
 fi
 
-# ── 2. Wait for MySQL to be ready ────────────────────────────────────────────
+# ── 3. Wait for MySQL ─────────────────────────────────────────────────────────
 if [ "$DB_CONNECTION" = "mysql" ]; then
-    echo "==> Waiting for MySQL at $DB_HOST:$DB_PORT..."
+    echo "==> Waiting for MySQL at ${DB_HOST}:${DB_PORT}..."
     for i in $(seq 1 30); do
-        php -r "new PDO('mysql:host=$DB_HOST;port=$DB_PORT;dbname=$DB_DATABASE', '$DB_USERNAME', '$DB_PASSWORD');" \
+        php -r "new PDO('mysql:host=${DB_HOST};port=${DB_PORT};dbname=${DB_DATABASE}', '${DB_USERNAME}', '${DB_PASSWORD}');" \
             2>/dev/null && echo "==> MySQL is ready!" && break
         echo "    Attempt $i/30 — retrying in 2s..."
         sleep 2
     done
 fi
 
-# ── 3. Run migrations ────────────────────────────────────────────────────────
+# ── 4. Run migrations ─────────────────────────────────────────────────────────
 echo "==> Running migrations..."
 php artisan migrate --force
 
-# ── 4. Cache config & routes for production ──────────────────────────────────
-echo "==> Caching config & routes..."
+# ── 5. Cache config & views ───────────────────────────────────────────────────
+echo "==> Caching config & views..."
 php artisan config:cache
-# php artisan route:cache (disabled — duplicate routes)
+# route:cache disabled — duplicate routes in api.php
 php artisan view:cache
 
-# ── 5. Storage link ──────────────────────────────────────────────────────────
+# ── 6. Storage link ───────────────────────────────────────────────────────────
 echo "==> Linking storage..."
 php artisan storage:link --force 2>/dev/null || true
 
-# ── 6. Fix permissions ───────────────────────────────────────────────────────
+# ── 7. Fix permissions ────────────────────────────────────────────────────────
 echo "==> Fixing permissions..."
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# ── 7. Start php-fpm in background ───────────────────────────────────────────
+# ── 8. Set nginx port (Railway uses $PORT env var) ────────────────────────────
+NGINX_PORT=${PORT:-80}
+echo "==> Nginx will listen on port ${NGINX_PORT}..."
+sed -i "s/\${NGINX_PORT:-80}/${NGINX_PORT}/" /etc/nginx/conf.d/default.conf
+
+# ── 9. Start php-fpm in background ───────────────────────────────────────────
 echo "==> Starting php-fpm..."
 php-fpm -D
 
-# ── 8. Start Nginx in foreground (keeps container alive) ─────────────────────
+# ── 10. Start Nginx in foreground ─────────────────────────────────────────────
 echo "==> Starting Nginx..."
 exec nginx -g "daemon off;"
