@@ -29,16 +29,6 @@ Route::get('/contact-us',fn() => view('web.content.contact'))->name('contactus')
 Route::post('/contact/submit', [ContactController::class, 'submit'])->name('contact.submit');
 
 
-//////////////////////STRIPE DEBUG////////////////
-Route::get('/debug-stripe', function () {
-    return [
-        'key' => config('services.stripe.key'),
-        'secret_length' => strlen(config('services.stripe.secret')),
-        'env_key' => env('STRIPE_KEY'),
-    ];
-});
-
-
 // ═══════════════════════════════════════════════
 // SHOPKEEPER PAGES  (blade views, no auth guard here
 //  — auth is handled in JS via localStorage token)
