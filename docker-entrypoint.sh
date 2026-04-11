@@ -73,7 +73,9 @@ php artisan migrate --force
 # ── 5. Cache config & views ───────────────────────────────────────────────────
 echo "==> Caching config & views..."
 php artisan config:cache
+php artisan config:clear
 php artisan view:cache
+
 
 # ── 6. Storage link ───────────────────────────────────────────────────────────
 echo "==> Linking storage..."
