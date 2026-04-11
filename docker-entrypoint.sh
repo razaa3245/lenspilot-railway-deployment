@@ -43,6 +43,8 @@ MAIL_PASSWORD=${MAIL_PASSWORD:-null}
 MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-null}
 MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-hello@example.com}
 MAIL_FROM_NAME=${APP_NAME:-ContactLensApp}
+STRIPE_KEY=${STRIPE_KEY:-}
+STRIPE_SECRET=${STRIPE_SECRET:-}
 EOF
 echo "==> .env file created."
 
@@ -51,6 +53,7 @@ if [ -z "$APP_KEY" ]; then
     echo "==> Generating APP_KEY..."
     php artisan key:generate --force
 fi
+
 
 # ── 3. Wait for MySQL ─────────────────────────────────────────────────────────
 if [ "$DB_CONNECTION" = "mysql" ]; then
