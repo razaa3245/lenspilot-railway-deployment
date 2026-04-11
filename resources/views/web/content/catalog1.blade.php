@@ -1,3 +1,4 @@
+@include('web.layouts.header')
 <!DOCTYPE html>
 <html lang="en">
 
