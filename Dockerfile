@@ -1,6 +1,6 @@
 # ── Stage 1: Build front-end assets ─────────────────────────────────────────
 ARG CACHEBUST=1
-FROM node:18-bullseye AS node-builder
+FROM node:20-bullseye AS node-builder
 WORKDIR /var/www/html
 
 # Copy everything needed for the build
