@@ -1,23 +1,4 @@
-# ── Stage 1: Build front-end assets ─────────────────────────────────────────
-ARG CACHEBUST=1
-FROM node:20-bullseye AS node-builder
-WORKDIR /var/www/html
-
-# Copy everything needed for the build
-COPY package.json package-lock.json* ./
-COPY vite.config.js ./
-ARG CACHEBUST=1
-RUN echo "Cache bust: $CACHEBUST"
-COPY resources/ resources/
-COPY public/ public/
-
-RUN npm install
-RUN npm run build
-
-# Verify build output exists
-RUN ls -la public/build/ && echo "==> Assets built successfully"
-
-# ── Stage 2: PHP + Nginx (single container for Railway) ──────────────────────
+# ── Single stage: PHP + Nginx (assets committed to repo) ─────────────────────
 FROM php:8.2-fpm-bullseye
 
 WORKDIR /var/www/html
@@ -63,11 +44,8 @@ RUN composer install \
     --no-progress \
     --optimize-autoloader
 
-# ── Copy application source ───────────────────────────────────────────────────
+# ── Copy application source (includes committed public/build) ─────────────────
 COPY . /var/www/html
-
-# ── Copy built assets from node stage (overwrites any placeholder) ────────────
-COPY --from=node-builder /var/www/html/public/build /var/www/html/public/build
 
 # ── Nginx config ──────────────────────────────────────────────────────────────
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
