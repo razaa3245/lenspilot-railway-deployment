@@ -1,4 +1,3 @@
-@vite('resources/css/app.css')
 
 <header class="bg-white border-b border-gray-200 px-5 py-3 shadow-sm sticky top-0 z-50">
   <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap">

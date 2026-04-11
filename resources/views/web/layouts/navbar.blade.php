@@ -1,4 +1,3 @@
-@vite('resources/css/app.css')
 
 <header id="navbar" class="fixed top-0 left-0 w-full z-50 px-4 transition-all duration-500">
   <div id="navContainer"
