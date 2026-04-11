@@ -1,4 +1,5 @@
 # ── Stage 1: Build front-end assets ─────────────────────────────────────────
+ARG CACHEBUST=1
 FROM node:18-bullseye AS node-builder
 WORKDIR /var/www/html
 
@@ -86,4 +87,3 @@ RUN mkdir -p /var/www/html/storage/logs \
 EXPOSE 8080
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-# cache bust
