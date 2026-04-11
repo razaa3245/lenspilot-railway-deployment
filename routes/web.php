@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\ShopKeeperController as ShopkeeperController;
+use App\Http\Controllers\ShopkeeperController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\LensController;
 use App\Http\Controllers\MController;
