@@ -6,10 +6,12 @@ WORKDIR /var/www/html
 # Copy everything needed for the build
 COPY package.json package-lock.json* ./
 COPY vite.config.js ./
+ARG CACHEBUST=1
+RUN echo "Cache bust: $CACHEBUST"
 COPY resources/ resources/
 COPY public/ public/
 
-RUN npm ci
+RUN npm install
 RUN npm run build
 
 # Verify build output exists
