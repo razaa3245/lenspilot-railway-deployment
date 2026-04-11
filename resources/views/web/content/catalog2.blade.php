@@ -307,8 +307,10 @@
 
 
     <script>
-      const FASTAPI_HTTP = "http://127.0.0.1:8001";
-      const FASTAPI_WS = "ws://127.0.0.1:8001";
+      // const FASTAPI_HTTP = "http://127.0.0.1:8001";
+      // const FASTAPI_WS = "ws://127.0.0.1:8001";
+      const FASTAPI_HTTP = "{{ env('FASTAPI_URL', 'http://127.0.0.1:8001') }}";
+      const FASTAPI_WS = "{{ str_replace('http', 'ws', env('FASTAPI_URL', 'http://127.0.0.1:8001')) }}";
       const SEND_W = 640, SEND_H = 480;
 
       let allLenses = [];
