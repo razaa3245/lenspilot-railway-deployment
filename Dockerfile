@@ -86,3 +86,4 @@ RUN mkdir -p /var/www/html/storage/logs \
 EXPOSE 8080
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+# cache bust
