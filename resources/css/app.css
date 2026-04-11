@@ -1,1 +1,2 @@
 @import "tailwindcss";
+@source "../../resources/views/**/*.blade.php";
