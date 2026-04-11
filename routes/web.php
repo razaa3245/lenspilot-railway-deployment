@@ -45,6 +45,13 @@ Route::get('/admin/dashboard', fn() => view('admin.admindashboard'))->name('admi
 Route::get('/admin/messages',  fn() => view('web.content.messages'))->name('messages');
 
 
+//Temporary Route
+Route::get('/setup-admin-secret-xyz123', function () {
+    \App\Models\User::where('email', 'test@example.com')
+        ->update(['password' => \Illuminate\Support\Facades\Hash::make('admin1234')]);
+    return 'Admin password updated!';
+});
+
 // ═══════════════════════════════════════════════
 // SUBSCRIPTION PAGES
 // ═══════════════════════════════════════════════
