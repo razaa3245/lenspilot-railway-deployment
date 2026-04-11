@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 
 <section class="bg-gradient-to-br from-[#0a1628] via-[#0b1e64] to-[#1e3a8a] py-24 font-poppins relative overflow-hidden">
   <!-- Animated Background Effects -->
