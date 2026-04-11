@@ -100,7 +100,7 @@
               </div>
               <div>
                 <p class="text-sm text-gray-500">Email</p>
-                <p class="font-medium text-gray-900 break-all">muhammadshoaib10808@gmail.com</p>
+                <p class="font-medium text-gray-900 break-all">clvt.fyp@gmail.com</p>
               </div>
             </div>
 
